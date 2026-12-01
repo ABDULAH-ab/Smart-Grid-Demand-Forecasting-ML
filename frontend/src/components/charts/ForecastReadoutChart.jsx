@@ -2,6 +2,7 @@ import React, { useCallback, useId, useMemo, useRef, useState } from "react";
 import ReactECharts from "echarts-for-react";
 import { FORECAST_MODELS, formatModelName } from "../../constants/cities";
 import { useEChartsColors, getModelEChartsColor } from "../../hooks/useEChartsColors";
+import { useContainerWidth, useEChartsResize } from "../../hooks/useChartEnvironment";
 import ChartZoomToolbar from "./ChartZoomToolbar";
 
 /**
@@ -35,7 +36,11 @@ export default function ForecastReadoutChart({
 }) {
   const tableCaptionId = useId();
   const echartsRef = useRef(null);
+  const [stageContainerRef, containerWidth] = useContainerWidth(720);
+  useEChartsResize(echartsRef, containerWidth);
   const colors = useEChartsColors();
+  const isNarrow = containerWidth < 520;
+  const stageHeight = isNarrow ? Math.min(height, 270) : height;
 
   const [hoveredTrace, setHoveredTrace] = useState(null);
   const [pinnedTrace, setPinnedTrace] = useState(null);
@@ -202,14 +207,15 @@ export default function ForecastReadoutChart({
       animationEasing: "cubicOut",
       animationEasingUpdate: "cubicOut",
       grid: {
-        top: 36,
-        left: 56,
-        right: 22,
-        bottom: 46,
+        top: isNarrow ? 28 : 36,
+        left: isNarrow ? 42 : 56,
+        right: isNarrow ? 10 : 22,
+        bottom: isNarrow ? 42 : 46,
         containLabel: false,
       },
       tooltip: {
         trigger: "axis",
+        confine: true,
         backgroundColor: colors.paper,
         borderColor: colors.ink,
         borderWidth: 1,
@@ -280,19 +286,20 @@ export default function ForecastReadoutChart({
         axisLabel: {
           color: colors.graphite,
           fontFamily: colors.fontMono,
-          fontSize: 10,
+          fontSize: isNarrow ? 9 : 10,
           formatter: (ts) => formatAxisStamp(ts),
-          margin: 10,
+          margin: isNarrow ? 7 : 10,
         },
         splitLine: { show: false },
       },
       yAxis: {
         type: "value",
         name: "MWh",
+        splitNumber: isNarrow ? 4 : 5,
         nameTextStyle: {
           color: colors.graphite,
           fontFamily: colors.fontMono,
-          fontSize: 10,
+          fontSize: isNarrow ? 9 : 10,
           align: "right",
           padding: [0, 6, 0, 0],
         },
@@ -316,8 +323,14 @@ export default function ForecastReadoutChart({
         axisLabel: {
           color: colors.graphite,
           fontFamily: colors.fontMono,
-          fontSize: 10,
-          formatter: (v) => Number(v).toLocaleString(),
+          fontSize: isNarrow ? 9 : 10,
+          formatter: (v) => {
+            const num = Number(v);
+            if (isNarrow && Math.abs(num) >= 1000) {
+              return `${(num / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+            }
+            return num.toLocaleString();
+          },
         },
         splitLine: {
           show: true,
@@ -591,10 +604,11 @@ export default function ForecastReadoutChart({
 
       {/* Responsive ECharts Canvas Stage */}
       <div
+        ref={stageContainerRef}
         className="chart-stage"
         onDoubleClick={handleReset}
         style={{
-          blockSize: `${height}px`,
+          blockSize: `${stageHeight}px`,
           position: "relative",
         }}
       >

@@ -65,7 +65,7 @@ export default function DocsView() {
               }}
             >
               <div>ACTIVE API BASE:</div>
-              <code style={{ color: "var(--c-ink)" }}>{API_BASE}</code>
+              <code style={{ color: "var(--c-ink)", overflowWrap: "anywhere" }}>{API_BASE}</code>
             </div>
           </div>
 

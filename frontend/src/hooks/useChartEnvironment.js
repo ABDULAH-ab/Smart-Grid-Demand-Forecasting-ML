@@ -60,6 +60,19 @@ export function useContainerWidth(initialWidth = 900) {
 }
 
 /**
+ * Triggers ECharts instance resize whenever the observed container width changes,
+ * ensuring charts stay crisp across CSS grid reflows and device orientation changes.
+ */
+export function useEChartsResize(echartsRef, width) {
+  useEffect(() => {
+    const inst = echartsRef.current?.getEchartsInstance?.();
+    if (inst && typeof inst.resize === "function") {
+      inst.resize();
+    }
+  }, [echartsRef, width]);
+}
+
+/**
  * Interactive 1D series zoom, pan, wheel-zoom, and drag-selection controller
  * for Recharts time-series and diurnal strip charts.
  * Supports either internal state or shared parent { range, setRange } state.

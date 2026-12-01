@@ -156,7 +156,7 @@ export default function LandingPage({ onEnterApp }) {
                   Live holdout telemetry (Dallas ERCOT, Apr 1–7, 2020) and 10-city model leaderboard. Open the workbench to switch cities, inspect residuals, or re-cluster.
                 </p>
               </div>
-              <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "flex-end" }}>
+              <div className="landing-preview-cta">
                 <button type="button" className="btn-quiet" onClick={onEnterApp}>
                   Open Full Dispatch Console -&gt;
                 </button>

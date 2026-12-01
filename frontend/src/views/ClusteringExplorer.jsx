@@ -131,7 +131,7 @@ export default function ClusteringExplorer({ selectedCity, onSelectCity }) {
                 </div>
               </div>
 
-              <div className="control-field" style={{ minInlineSize: "195px" }}>
+              <div className="control-field">
                 <label htmlFor="k-slider" className="control-label">
                   Cluster Count k = <strong>{kInput}</strong>{" "}
                   {kInput === 4 ? "(Optimal)" : ""}
@@ -264,8 +264,8 @@ export default function ClusteringExplorer({ selectedCity, onSelectCity }) {
                         borderBlockStart: "1px solid var(--c-rule)",
                         paddingBlockStart: "0.55rem",
                         display: "grid",
-                        gridTemplateColumns: "1fr 1fr",
-                        rowGap: "0.35rem",
+                        gridTemplateColumns: "minmax(0, 1fr) auto",
+                        gap: "0.35rem 0.75rem",
                       }}
                     >
                       <span style={{ color: "var(--c-graphite)" }}>Mean Load</span>

@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 import ReactECharts from "echarts-for-react";
 import { getCityMeta } from "../../constants/cities";
 import { useEChartsColors } from "../../hooks/useEChartsColors";
+import { useContainerWidth, useEChartsResize } from "../../hooks/useChartEnvironment";
 import ChartZoomToolbar from "./ChartZoomToolbar";
 
 function symlog(v) {
@@ -88,10 +89,10 @@ export function BeforeAfterFaultCaliper({
         </div>
       )}
 
-      <div style={{ overflowX: "auto" }}>
+      <div style={{ overflowX: "auto", overscrollBehaviorX: "contain", maxInlineSize: "100%" }}>
         <svg
           viewBox={`0 0 ${viewW} ${anomalySummary.length * 28 + 32}`}
-          style={{ inlineSize: "100%", minInlineSize: "560px", blockSize: "auto" }}
+          style={{ inlineSize: "100%", minInlineSize: "520px", blockSize: "auto" }}
           role="img"
           aria-label="Raw versus cleaned demand bounds caliper chart"
         >
@@ -218,7 +219,11 @@ export function BeforeAfterFaultCaliper({
  * Smoothly morphs without clipping wipes when user switches cities!
  */
 export function DiurnalProfileChart({ diurnalProfile = [], cityLabel = "Dallas" }) {
+  const echartsRef = useRef(null);
+  const [stageContainerRef, containerWidth] = useContainerWidth(720);
+  useEChartsResize(echartsRef, containerWidth);
   const colors = useEChartsColors();
+  const isNarrow = containerWidth < 520;
 
   const hours = useMemo(() => diurnalProfile.map((d) => `${String(d.hour).padStart(2, "0")}h`), [diurnalProfile]);
   const demandMeans = useMemo(() => diurnalProfile.map((d) => d.demand_mean), [diurnalProfile]);
@@ -246,13 +251,14 @@ export function DiurnalProfileChart({ diurnalProfile = [], cityLabel = "Dallas" 
       animationEasingUpdate: "cubicOut",
       grid: {
         top: 26,
-        left: 54,
-        right: 48,
+        left: isNarrow ? 42 : 54,
+        right: isNarrow ? 34 : 48,
         bottom: 30,
         containLabel: false,
       },
       tooltip: {
         trigger: "axis",
+        confine: true,
         backgroundColor: colors.paper,
         borderColor: colors.ink,
         borderWidth: 1,
@@ -450,8 +456,13 @@ export function DiurnalProfileChart({ diurnalProfile = [], cityLabel = "Dallas" 
         </div>
       </div>
 
-      <div className="chart-stage" style={{ blockSize: "235px", position: "relative" }}>
+      <div
+        ref={stageContainerRef}
+        className="chart-stage"
+        style={{ blockSize: isNarrow ? "215px" : "235px", position: "relative" }}
+      >
         <ReactECharts
+          ref={echartsRef}
           option={option}
           notMerge={false}
           lazyUpdate={true}
@@ -471,7 +482,12 @@ export function DiurnalProfileChart({ diurnalProfile = [], cityLabel = "Dallas" 
  */
 export function DailyTrendRecorder({ dailySeries = [], cityLabel = "Dallas" }) {
   const echartsRef = useRef(null);
+  const [stageContainerRef, containerWidth] = useContainerWidth(720);
+  useEChartsResize(echartsRef, containerWidth);
   const colors = useEChartsColors();
+  const isNarrow = containerWidth < 520;
+  const gridLeft = isNarrow ? 42 : 56;
+  const gridRight = isNarrow ? 10 : 22;
 
   const [hoveredFault, setHoveredFault] = useState(null);
   const [zoomFactor, setZoomFactor] = useState(1);
@@ -510,13 +526,14 @@ export function DailyTrendRecorder({ dailySeries = [], cityLabel = "Dallas" }) {
       animationEasingUpdate: "cubicOut",
       grid: {
         top: 28,
-        left: 56,
-        right: 22,
+        left: gridLeft,
+        right: gridRight,
         bottom: 46,
         containLabel: false,
       },
       tooltip: {
         trigger: "axis",
+        confine: true,
         backgroundColor: colors.paper,
         borderColor: colors.ink,
         borderWidth: 1,
@@ -847,10 +864,11 @@ export function DailyTrendRecorder({ dailySeries = [], cityLabel = "Dallas" }) {
       </div>
 
       <div
+        ref={stageContainerRef}
         className="chart-stage"
         onDoubleClick={handleReset}
         style={{
-          blockSize: "285px",
+          blockSize: isNarrow ? "250px" : "285px",
           position: "relative",
         }}
       >
@@ -867,8 +885,8 @@ export function DailyTrendRecorder({ dailySeries = [], cityLabel = "Dallas" }) {
       {/* Interactive Synchronized Bottom Fault Rail */}
       <div
         style={{
-          paddingInlineStart: "56px",
-          paddingInlineEnd: "22px",
+          paddingInlineStart: `${gridLeft}px`,
+          paddingInlineEnd: `${gridRight}px`,
           marginBlockStart: "4px",
         }}
       >

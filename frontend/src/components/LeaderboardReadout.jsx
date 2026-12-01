@@ -35,7 +35,6 @@ export default function LeaderboardReadout({ models = [], compact = false }) {
           boxSizing: "border-box",
           inlineSize: "100%",
           maxInlineSize: "100%",
-          overflow: "hidden",
           padding: "var(--space-3) var(--space-3)",
         }}
       >
@@ -79,16 +78,16 @@ export default function LeaderboardReadout({ models = [], compact = false }) {
             }}
           >
             <colgroup>
-              <col style={{ inlineSize: "36%" }} />
+              <col style={{ inlineSize: "38%" }} />
               <col style={{ inlineSize: "19%" }} />
-              <col style={{ inlineSize: "27%" }} />
+              <col className="lb-ci-col" style={{ inlineSize: "25%" }} />
               <col style={{ inlineSize: "18%" }} />
             </colgroup>
             <thead>
               <tr>
                 <th scope="col" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>Model</th>
                 <th scope="col" className="align-right">RMSE</th>
-                <th scope="col">95% CI</th>
+                <th scope="col" className="lb-ci-col">95% CI</th>
                 <th scope="col" className="align-right">Skill</th>
               </tr>
             </thead>
@@ -141,6 +140,7 @@ export default function LeaderboardReadout({ models = [], compact = false }) {
                       </span>
                       {isChampion && (
                         <span
+                          className="lb-prim-tag"
                           style={{
                             marginInlineStart: "0.25rem",
                             color: "var(--c-signal)",
@@ -167,7 +167,7 @@ export default function LeaderboardReadout({ models = [], compact = false }) {
                     >
                       {row.test_RMSE.toFixed(1)}
                     </td>
-                    <td style={{ whiteSpace: "nowrap", paddingInline: "0.35rem", overflow: "hidden" }}>
+                    <td className="lb-ci-col" style={{ whiteSpace: "nowrap", paddingInline: "0.35rem", overflow: "hidden" }}>
                       <div
                         style={{
                           display: "inline-flex",
@@ -177,6 +177,7 @@ export default function LeaderboardReadout({ models = [], compact = false }) {
                         }}
                       >
                         <svg
+                          className="lb-ci-whisker"
                           width="38"
                           height="12"
                           viewBox="0 0 46 12"
@@ -272,8 +273,10 @@ export default function LeaderboardReadout({ models = [], compact = false }) {
             paddingBlockStart: "0.55rem",
             borderBlockStart: "1px dashed var(--c-rule)",
             display: "flex",
+            flexWrap: "wrap",
             justifyContent: "space-between",
             alignItems: "center",
+            gap: "0.35rem 0.75rem",
             fontFamily: "var(--font-mono)",
             fontSize: "0.66rem",
             color: "var(--c-graphite)",

@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 import ReactECharts from "echarts-for-react";
 import { formatModelName } from "../../constants/cities";
 import { useEChartsColors, getModelEChartsColor } from "../../hooks/useEChartsColors";
+import { useContainerWidth, useEChartsResize } from "../../hooks/useChartEnvironment";
 import ChartZoomToolbar from "./ChartZoomToolbar";
 
 /**
@@ -26,7 +27,10 @@ export default function ResidualTempChart({
   primaryModel = "Stacking_Ensemble",
 }) {
   const echartsRef = useRef(null);
+  const [stageContainerRef, containerWidth] = useContainerWidth(720);
+  useEChartsResize(echartsRef, containerWidth);
   const colors = useEChartsColors();
+  const isNarrow = containerWidth < 520;
 
   const [zoomFactor, setZoomFactor] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
@@ -84,6 +88,7 @@ export default function ResidualTempChart({
       },
       tooltip: {
         trigger: "axis",
+        confine: true,
         backgroundColor: colors.paper,
         borderColor: colors.ink,
         borderWidth: 1,
@@ -141,15 +146,15 @@ export default function ResidualTempChart({
       // Dual-Grid Layout
       grid: [
         {
-          left: 56,
-          right: 20,
+          left: isNarrow ? 42 : 56,
+          right: isNarrow ? 10 : 20,
           top: 26,
           height: "44%",
           containLabel: false,
         },
         {
-          left: 56,
-          right: 20,
+          left: isNarrow ? 42 : 56,
+          right: isNarrow ? 10 : 20,
           top: "62%",
           height: "26%",
           containLabel: false,
@@ -457,10 +462,11 @@ export default function ResidualTempChart({
       </div>
 
       <div
+        ref={stageContainerRef}
         className="chart-stage"
         onDoubleClick={handleReset}
         style={{
-          blockSize: "330px",
+          blockSize: isNarrow ? "275px" : "330px",
           position: "relative",
         }}
       >
